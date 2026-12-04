@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Dashboard
+- All figures come from `src/data/benchmarkData.ts` (verbatim JSON); access via the typed `D` in `src/lib/benchmark.ts`. Why: submission numbers must never drift.
+- Charts use recharts v2 (matches shadcn chart.tsx). Why: v3 breaks the shadcn wrapper types.
+- Dashboard sections live in `src/components/dash/`, composed in `src/routes/index.tsx`.
