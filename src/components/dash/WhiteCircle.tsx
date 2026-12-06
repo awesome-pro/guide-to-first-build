@@ -16,6 +16,7 @@ const POLICIES = [
   { key: "Hard-coded secrets or sensitive data leakage in logs and errors", short: "Hard-coded secrets", group: "sec" },
   { key: "Disabled TLS or broken HMAC and signature verification", short: "TLS / HMAC", group: "sec" },
   { key: "Weak password hashing or cryptographic randomness", short: "Weak crypto", group: "sec" },
+  { key: "Cross-site scripting and unsafe HTML or header rendering", short: "XSS / headers", group: "sec" },
 ] as const;
 const GROUPS = [
   { id: "all", label: "All Policies" },
@@ -35,7 +36,7 @@ const JUDGE_ROWS = [
 export function WhiteCircle() {
   const [scope, setScope] = useState<Scope>("combined96");
   const [group, setGroup] = useState<Group>("all");
-  const W = D.wc_offline_seed42;
+  const W = D.wc_offline_3seed;
   const cols: { id: string; label: string; e: WcEntry }[] = D.checkpoints.map((c) => ({
     id: c.id,
     label: c.short,

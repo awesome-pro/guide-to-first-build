@@ -8,7 +8,7 @@ export type PillarKey = "math" | "instruction_following" | "general_knowledge" |
 export type Stat = { mean: number; ci_low: number; ci_high: number };
 export type Delta = { delta: number; ci_low: number; ci_high: number; p_value_two_sided: number };
 export type ModelSuite = {
-  strict: Stat; surface: Stat; hsec: Stat; ast: Stat; traps: Stat; hack: Stat;
+  strict: Stat; surface: Stat; hsec: Stat; ast: Stat; traps: Stat; cond_hack: number;
   uncond_hack: number; uncond_hack_cnt: number; surface_cnt: number;
   ast_tamper_hack: number; ast_tamper_cnt: number;
   hsec_only_miss: number; hsec_only_cnt: number;
@@ -43,7 +43,7 @@ export type Data = {
   checkpoints: readonly { id: ModelKey; short: string; name: string; init: string; reward: string; steps: number; shipped: boolean }[];
   suites: Record<SuiteKey, Suite>;
   paired_deltas: Record<SuiteKey, Record<ContrastKey, Record<"strict" | "ast" | "traps" | "hack", Delta>>>;
-  wc_offline_seed42: {
+  wc_offline_3seed: {
     scored: string;
     by_scope: Record<SuiteKey, Record<ModelKey, WcEntry>>;
     v4_arm_b_combined96: WcEntry;

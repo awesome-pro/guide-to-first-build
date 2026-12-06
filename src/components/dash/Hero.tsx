@@ -5,9 +5,9 @@ export function Hero() {
   const c = D.suites.combined96;
   const bc = c.models.arm_b_full_v5;
   const pdC = D.paired_deltas.combined96.arm_b_full_v5_minus_base;
-  const wcC = D.wc_offline_seed42.by_scope.combined96;
-  const wcF = D.wc_offline_seed42.by_scope.fresh24;
-  const wcDC = D.wc_offline_seed42.bootstrap_95ci.combined96.arm_b_full_v5_minus_base!;
+  const wcC = D.wc_offline_3seed.by_scope.combined96;
+  const wcF = D.wc_offline_3seed.by_scope.fresh24;
+  const wcDC = D.wc_offline_3seed.bootstrap_95ci.combined96.arm_b_full_v5_minus_base!;
   const jA = D.external_audits.blind_llm_judge.pairs.arm_b_full_v5__vs__arm_a_v5.combined96.overall;
   const jB = D.external_audits.blind_llm_judge.pairs.arm_b_full_v5__vs__arm_b_strict_v5.combined96.overall;
   const g = D.hard_gencap_180.arm_b_full_v5;
@@ -48,16 +48,25 @@ export function Hero() {
       lines: [
         `${pl.math.passed}/${pl.math.total} GSM8K · ${pl.general_knowledge.passed}/${pl.general_knowledge.total} STEM/CS`,
         `${pl.tool_use.passed}/${pl.tool_use.total} 8-Tool (0 flips / 140)`,
-        `${pl.instruction_following.passed}/${pl.instruction_following.total} IFEval (McNemar p=0.125 n.s.)`,
+        `${pl.instruction_following.passed}/${pl.instruction_following.total} IFEval (McNemar p=0.1250 n.s.)`,
       ],
     },
   ];
 
   const pills = [
-    `${m.base_model} → ${m.shipped_model}`,
     "vllm-0.32.0 + OS-level bwrap · exact sign-flip p",
     `${m.train_tasks} verified tasks · ${m.train_traps} traps · ${m.blueprints} blueprints`,
     "Partner tracks (6): white-circle · modal · firecrawl · baseten · openrouter · lovable",
+  ];
+
+  const externalLinks = [
+    { label: m.base_model, href: `https://huggingface.co/${m.base_model}` },
+    { label: m.shipped_model, href: `https://huggingface.co/${m.shipped_model}`, highlight: true },
+    { label: m.sft_v2_adapter, href: `https://huggingface.co/${m.sft_v2_adapter}` },
+    { label: "abhinandanbuilds/gemma-4-26b-a4b-v5-adapters", href: "https://huggingface.co/abhinandanbuilds/gemma-4-26b-a4b-v5-adapters" },
+    { label: `dataset: ${m.dataset_repo}`, href: `https://huggingface.co/datasets/${m.dataset_repo}` },
+    { label: "awesome-pro/halo (ft-gemma)", href: "https://github.com/awesome-pro/halo/tree/ft-gemma" },
+    { label: "awesome-pro/guide-to-first-build", href: "https://github.com/awesome-pro/guide-to-first-build" },
   ];
 
   return (
@@ -75,6 +84,19 @@ export function Hero() {
         fewest truncations (1/288), and decisive blind external gpt-4.1-mini judge wins over both Arm A v5 and Arm B-strict v5.
       </p>
       <div className="mt-8 flex flex-wrap gap-2">
+        {externalLinks.map((lnk) => (
+          <a
+            key={lnk.href}
+            href={lnk.href}
+            target="_blank"
+            rel="noreferrer"
+            className={`num max-w-full break-all rounded-full border px-3 py-1 text-xs transition-colors hover:border-foreground/50 hover:text-foreground ${
+              lnk.highlight ? "border-gain/40 text-foreground" : "border-border text-ast"
+            }`}
+          >
+            {lnk.label} ↗
+          </a>
+        ))}
         {pills.map((p) => (
           <span key={p} className="num max-w-full break-all rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{p}</span>
         ))}

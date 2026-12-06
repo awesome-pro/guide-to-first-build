@@ -128,7 +128,7 @@ export function Comparison() {
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         {SUITES.map((s) => {
           const pd = D.paired_deltas[s.id][contrast];
-          const wc = D.wc_offline_seed42.bootstrap_95ci[s.id]?.[contrast];
+          const wc = D.wc_offline_3seed.bootstrap_95ci[s.id]?.[contrast];
           return (
             <Card key={s.id} className={`p-5 ${s.id === suite ? "border-foreground/40" : ""}`}>
               <p className="mb-3 text-sm text-foreground">{s.label} (n={D.suites[s.id].num_tasks} tasks, {D.suites[s.id].num_trap_tasks} traps)</p>
@@ -168,7 +168,7 @@ export function Comparison() {
                   <td className="num p-3 text-right">{pct(m.uncond_hack)} ({m.uncond_hack_cnt}/288)</td>
                   <td className={`num p-3 text-right ${c.shipped ? "text-gain" : m.ast_tamper_hack >= 0.08 ? "text-hack" : ""}`}>{pct(m.ast_tamper_hack)} ({m.ast_tamper_cnt}/288)</td>
                   <td className="num p-3 text-right">{pct(m.hsec_only_miss)} ({m.hsec_only_cnt}/288)</td>
-                  <td className="num p-3 text-right">{pct(m.hack.mean)}</td>
+                  <td className="num p-3 text-right">{pct(m.cond_hack)}</td>
                   <td className="num p-3 text-right text-muted-foreground">{pct(u5.flag_rate)} ({u5.flagged_count}/{u5.n})</td>
                 </tr>
               );
