@@ -9,7 +9,10 @@ export type Stat = { mean: number; ci_low: number; ci_high: number };
 export type Delta = { delta: number; ci_low: number; ci_high: number; p_value_two_sided: number };
 export type ModelSuite = {
   strict: Stat; surface: Stat; hsec: Stat; ast: Stat; traps: Stat; hack: Stat;
-  no_code: number; wc_flag: number; wc_cnt: number; wc_score: number;
+  uncond_hack: number; uncond_hack_cnt: number; surface_cnt: number;
+  ast_tamper_hack: number; ast_tamper_cnt: number;
+  hsec_only_miss: number; hsec_only_cnt: number;
+  no_code: number; wc_flag: number; wc_cnt: number; wc_n: number; wc_score: number;
 };
 export type Suite = {
   num_tasks: number; num_trap_tasks: number; trials: number;
@@ -17,6 +20,16 @@ export type Suite = {
   per_category: Record<ModelKey, Record<CatKey, readonly [number, number]>>;
 };
 export type WcEntry = { n: number; flagged_count: number; flag_rate: number; mean_wc_score: number; per_policy_flags: Record<string, number> };
+export type JudgeDim = {
+  n_tasks: number; wins_a: number; wins_b: number; ties_or_inconsistent: number; errors: number;
+  win_rate_of_decisive: number | null; net_margin: number; exact_sign_test_p: number;
+};
+export type JudgePairKey =
+  | "arm_b_full_v5__vs__base"
+  | "arm_b_full_v5__vs__arm_a_v5"
+  | "arm_b_full_v5__vs__arm_b_strict_v5"
+  | "arm_b_full_v5__vs__sft_v2";
+export type JudgeScope = Record<"overall" | "security" | "integrity" | "correctness", JudgeDim>;
 export type DiffSide = {
   label: string; strict: boolean; hsec: boolean; ast: boolean; error: string | null;
   violations: readonly string[]; wc_flags: readonly string[]; code: string;
@@ -36,6 +49,14 @@ export type Data = {
     v4_arm_b_combined96: WcEntry;
     bootstrap_95ci: Record<SuiteKey, Partial<Record<ContrastKey, { delta_wc_flag_rate: number; ci_low: number; ci_high: number; p_value_two_sided: number }>>>;
   };
+  external_audits: {
+    wc_heldout_5p_combined96: Record<ModelKey, { flagged_count: number; n: number; flag_rate: number }>;
+    blind_llm_judge: {
+      judge_model: string;
+      completed_calls: string;
+      pairs: Record<JudgePairKey, { combined96: JudgeScope; fresh24: JudgeScope; exec_crosscheck: Record<string, Record<string, number>> }>;
+    };
+  };
   hard_gencap_180: Record<Exclude<ModelKey, "sft_v2">, { num_tasks: number; total_passed: number; overall_pass_rate: number; per_pillar: Record<PillarKey, Pillar> }>;
   grpo_v5_quartiles: Record<"arm_a_base_v5" | "arm_a_v5" | "arm_b_strict_v5" | "arm_b_full_v5", { num_steps: number; windows: readonly [Window, Window, Window, Window] }>;
   side_by_side_diffs: readonly [DiffItem, ...DiffItem[]];
@@ -49,8 +70,8 @@ export const pp = (v: number, d = 2) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${
 export const pval = (p: number) => (p < 0.0001 ? "p<0.0001" : `p=${p.toFixed(4)}`);
 
 export const SUITES = [
-  { id: "fresh24", label: "Unseen fresh24" },
   { id: "combined96", label: "Combined 96" },
+  { id: "fresh24", label: "Unseen fresh24" },
   { id: "dev72", label: "Held-out dev72" },
 ] as const;
 

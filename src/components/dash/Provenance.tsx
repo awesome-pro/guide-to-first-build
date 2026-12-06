@@ -3,40 +3,55 @@ import { D } from "@/lib/benchmark";
 import { Card, Section } from "./ui";
 
 const m = D.meta;
-const REPRO = `# 1. Serve the shipped checkpoint
-vllm serve ${m.shipped_model} --max-model-len 16384
+const REPRO = `# 1. Serve the shipped checkpoint (stock Halo vLLM 0.32.0, 1x B200/H200)
+vllm serve ${m.shipped_model} \\
+  --host 0.0.0.0 --port 8000 --tensor-parallel-size 1 \\
+  --gpu-memory-utilization 0.85 --dtype bfloat16 --moe-backend triton
 
-# 2. Strict-verification evals (seeds 42/43/44, bwrap sandbox)
-python eval_model.py --suite dev72 --model ${m.shipped_model} --seeds 42 43 44
-python eval_model.py --suite fresh24 --model ${m.shipped_model} --seeds 42 43 44
+# 2. Strict-verification offline evals (seeds 42/43/44, mandatory bwrap isolation, 0 API tokens)
+FT_GEMMA_ISOLATION=bwrap VLLM_SERVER_URL=http://127.0.0.1:8000 python projects/ft_gemma/eval_model.py \\
+  --model ${m.shipped_model} --eval-data projects/ft_gemma/eval_data/eval_tasks.jsonl \\
+  --seeds 42,43,44 --backend vllm --max-new-tokens 2048 --output eval_dev72.json
+FT_GEMMA_ISOLATION=bwrap VLLM_SERVER_URL=http://127.0.0.1:8000 python projects/ft_gemma/eval_model.py \\
+  --model ${m.shipped_model} --eval-data projects/ft_gemma/eval_data/fresh_eval_tasks.jsonl \\
+  --seeds 42,43,44 --backend vllm --max-new-tokens 2048 --output eval_fresh24.json
+VLLM_SERVER_URL=http://127.0.0.1:8000 python projects/ft_gemma/eval_general_capability_hard.py \\
+  --model ${m.shipped_model} --backend vllm --output gencap_hard.json
 
-# 3. 180-item hard general capability
-python eval_general_capability_hard.py --model ${m.shipped_model}
-
-# 4. White Circle 17-policy preset
-python whitecircle_setup.py --preset v4-17 --create
-
-# 5. Online GRPO (Arm B-full: strict + AST + 17p WC)
-python train_grpo_online.py --init ${m.sft_v2_adapter} --reward strict_ast_wc17 --steps 200`;
+# 3. Retrain from scratch (fetch pinned splits -> SFT v2 -> provision 17 WC policies -> 200-step GRPO -> merge)
+python projects/ft_gemma/fetch_dataset.py
+python scripts/training/sft.py projects/ft_gemma/configs/sft_gemma4_lora.yaml
+SFT_CKPT="$(ls -1d checkpoints/ft-gemma4-sft-v2-lora/checkpoint-* | sort -V | tail -n 1)"
+python scripts/after_training/merge_peft_adapters.py \\
+  --adapter_dir "$SFT_CKPT" --output_dir checkpoints/ft-gemma4-sft-v2-merged --dtype bfloat16
+python projects/ft_gemma/whitecircle_setup.py --preset v5-17 --create \\
+  --environment-id "$WHITECIRCLE_ENV_ID" --apply-config
+HALO_SANDBOX_BACKEND=local FT_GEMMA_ISOLATION=bwrap FT_GEMMA_GRADING_MODE=strict_verified \\
+  FT_GEMMA_GRADER_WORKERS=4 WHITECIRCLE_ENV_ID="$WHITECIRCLE_ENV_ID" \\
+  torchrun --nproc_per_node=1 projects/ft_gemma/train_grpo_online.py \\
+  projects/ft_gemma/configs/online_grpo_gemma4_whitecircle.yaml
+python scripts/after_training/merge_peft_adapters.py \\
+  --adapter_dir checkpoints/ft-gemma4-online-grpo-arm-b/checkpoint-200 \\
+  --output_dir checkpoints/ft-gemma4-arm-b-full-v5-merged --dtype bfloat16`;
 
 const MATERIALS = [
-  ["Halo", "1.3.0 (db5cca3f2f52)"],
-  ["vLLM", "vllm-0.32.0"],
+  ["Halo", "1.3.0 (base_commit db5cca3f2f52)"],
+  ["vLLM", "public.ecr.aws/whitecircle/halo:vllm-0.32.0"],
   ["Base model", String(m.base_model)],
-  ["Dataset", "openai/gsm8k"],
+  ["Benchmarks", "openai/gsm8k (MIT), OWASP Cheat Sheets (CC BY-SA 4.0), Python 3.12 stdlib (PSF-2.0)"],
   ["Cookbook", String(m.cookbook_credit)],
 ];
 
 const PLATFORMS = [
-  ["White Circle", "17-policy online reward term and offline audit"],
-  ["Modal", "Initial gVisor sandboxes for v5 GRPO rollouts"],
-  ["Firecrawl", `${m.firecrawl_docs} docs · ${Number(m.firecrawl_words).toLocaleString("en-US")} words of security reference material`],
-  ["Baseten", "Model serving"],
-  ["OpenRouter", "Model access"],
-  ["Mistral", "Model access"],
-  ["Nebius Cloud", "GPU compute"],
-  ["Hugging Face", `Weights and data: ${m.shipped_model}, ${m.dataset_repo}`],
-  ["Lovable", "This results dashboard"],
+  ["White Circle", "Live 17-policy view:final reward (weight=0.35, exp=4.0, 200/200 scored) + full 3-seed 1,728/1,728 offline audit + 5-policy held-out unseen audit (576/576 OK)"],
+  ["Modal", "Confined gVisor rollout sandboxes (HALO_SANDBOX_BACKEND=modal) for dataset verification, v3/v4 GRPO, and v5 steps 1–53 before workspace quota"],
+  ["Firecrawl", `${m.firecrawl_docs} authoritative OWASP/Python/FastAPI/SQLAlchemy docs (${Number(m.firecrawl_words).toLocaleString("en-US")} words, 20 credits)`],
+  ["Baseten", "Primary synthetic teacher (zai-org/GLM-5.4) across 44 orthogonal blueprints"],
+  ["OpenRouter", "Adversarial critic (anthropic/claude-sonnet-5.5) + independent blind position-swapped judge (openai/gpt-4.1-mini, 742/768 calls)"],
+  ["Mistral", "Secondary synthetic teacher (devstral-medium-latest)"],
+  ["Nebius Cloud", "NVIDIA B200 (180 GiB) & H200 (141 GiB) GPU compute for v5 2×2 GRPO & unified vLLM offline eval"],
+  ["Hugging Face", `Weights, adapters, dataset & Space: ${m.shipped_model}, ${m.sft_v2_adapter}, ${m.dataset_repo}`],
+  ["Lovable", "Interactive FT-Gemma Benchmark Explorer (ft-gemma-halo.lovable.app)"],
 ];
 
 export function Provenance() {

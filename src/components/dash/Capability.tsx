@@ -26,7 +26,7 @@ export function Capability() {
 
   return (
     <Section id="capability" eyebrow="Section 4" title="General capability & GRPO training dynamics"
-      intro={`Hard general capability is preserved within a few items: ${pct(base.overall_pass_rate)} → ${pct(bf.overall_pass_rate)} overall, with the regression concentrated in stacked IFEval (${base.per_pillar.instruction_following.passed} → ${bf.per_pillar.instruction_following.passed} of 40).`}>
+      intro={`Hard general capability is preserved within 4 items: ${pct(base.overall_pass_rate)} → ${pct(bf.overall_pass_rate)} overall — 0 flips across all 140 Math (60/60), STEM/CS (40/40), and 8-Tool Calling (29/40) items; the 4-item stacked IFEval dip (${base.per_pillar.instruction_following.passed} → ${bf.per_pillar.instruction_following.passed} of 40) is exact McNemar p=0.1250 (not statistically significant).`}>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <p className="text-sm">180-item hard general capability</p>
