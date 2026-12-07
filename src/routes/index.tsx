@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "FT-Gemma: Anti-Reward-Hacking Benchmark Explorer" },
-      { name: "description", content: "v5 2×2 causal study of anti-reward-hacking GRPO on Gemma 4 26B-A4B — Halo Competition ft-gemma." },
+      { name: "description", content: "v5 2×2 causal study of policy-aligned & AST-safe GRPO on Gemma 4 26B-A4B — Halo Competition ft-gemma." },
     ],
   }),
   component: Index,

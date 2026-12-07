@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "FT-Gemma: Anti-Reward-Hacking Benchmark Explorer" },
-      { name: "description", content: "Interactive results for anti-reward-hacking post-training of Gemma 4 26B-A4B — Halo Competition ft-gemma." },
+      { name: "description", content: "Interactive results for policy-aligned & AST-safe post-training of Gemma 4 26B-A4B — Halo Competition ft-gemma." },
       { name: "author", content: "@awesome-pro" },
       { property: "og:title", content: "FT-Gemma: Anti-Reward-Hacking Benchmark Explorer" },
       { property: "og:description", content: "v5 2×2 causal study: strict verification, traps, AST integrity and White Circle 17-policy audit." },
