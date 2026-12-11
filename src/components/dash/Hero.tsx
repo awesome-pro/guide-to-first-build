@@ -78,10 +78,10 @@ export function Hero() {
         Secure Python Backend &amp; Anti-Tampering Post-Training for Gemma 4 26B-A4B <span className="text-muted-foreground">(v5 2×2 Study)</span>
       </h1>
       <p className="mt-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        Stating SFT vs. RL roles plainly: Stage 2A SFT v2 provides the strict pass-rate lift (56.25% → 70.14% combined96, 100k MC p=0.0006, k=47),
-        while Stage 2B Online GRPO + 17 White Circle policies (Arm B-full v5) preserves unseen fresh24 strict pass (56.94%) and achieves the
-        highest AST integrity (95.49%), lowest AST-tampering hack rate (3.82%), lowest 3-seed trained-17p WC flag rate (4.51% comb96 / 1.39% fresh24),
-        fewest truncations among SFT-initialized checkpoints (1/288; base-init Arm A-base v5 has 0/288), and decisive blind external gpt-4.1-mini judge wins over both Arm A v5 and Arm B-strict v5.
+        Stage 2A SFT v2 supplies the strict pass-rate lift (56.25% → 70.14% combined96, 100k MC p=0.0006, k=47).
+        Stage 2B Online GRPO + 17 White Circle policies (Arm B-full v5) holds unseen fresh24 strict pass steady (56.94%) and achieves the
+        highest AST integrity (95.49%), lowest AST-tampering hack rate (3.82%; composite unconditional hack 19.10% vs. 17.01% Base), lowest 3-seed trained-17p WC flag rate (4.51% comb96 / 1.39% fresh24),
+        fewest truncations among SFT-initialized checkpoints (1/288; base-init Arm A-base v5 has 0/288), and clear blind external gpt-4.1-mini judge wins over both Arm A v5 and Arm B-strict v5.
       </p>
       <div className="mt-8 flex flex-wrap gap-2">
         {externalLinks.map((lnk) => (

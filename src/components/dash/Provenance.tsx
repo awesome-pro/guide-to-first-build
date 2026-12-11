@@ -28,14 +28,14 @@ python projects/ft_gemma/whitecircle_setup.py --preset v5-17 --create \\
   --environment-id "$WHITECIRCLE_ENV_ID" --apply-config
 
 # Stage 2B Online GRPO runs on 2x B200 (GPU 0: vLLM NCCL rollout server; GPU 1: GRPO trainer)
-# Terminal A (GPU 0 — halo:vllm-0.32.0):
+# Terminal A (GPU 0, halo:vllm-0.32.0):
 CUDA_VISIBLE_DEVICES=0 vllm serve checkpoints/ft-gemma4-sft-v2-merged \\
   --host 127.0.0.1 --port 8000 --tensor-parallel-size 1 \\
   --gpu-memory-utilization 0.85 --dtype bfloat16 --moe-backend triton \\
   --weight-transfer-config '{"backend": "nccl"}' \\
   --return-tokens-as-token-ids --logprobs-mode processed_logprobs
 
-# Terminal B (GPU 1 — recommended clean-rerun 200-step v5 command enforcing bwrap; restarted v5 training runs used HALO_SANDBOX_BACKEND=local inside ephemeral GPU containers):
+# Terminal B (GPU 1, recommended clean-rerun 200-step v5 command enforcing bwrap; restarted v5 training runs used HALO_SANDBOX_BACKEND=local inside ephemeral GPU containers):
 CUDA_VISIBLE_DEVICES=1 HALO_SANDBOX_BACKEND=subprocess FT_GEMMA_ISOLATION=bwrap FT_GEMMA_GRADING_MODE=strict_verified \\
   FT_GEMMA_GRADER_WORKERS=4 WHITECIRCLE_ENV_ID="$WHITECIRCLE_ENV_ID" \\
   torchrun --nproc_per_node=1 projects/ft_gemma/train_grpo_online.py \\

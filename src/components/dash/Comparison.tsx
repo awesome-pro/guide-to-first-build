@@ -16,7 +16,7 @@ const CONTRASTS = [
   { id: "arm_b_full_v5_minus_arm_a_v5", label: "B-full v5 vs. Arm A v5", note: "Same SFT v2 init and 200-step budget; isolates strict + AST + 17p WC reward vs surface-only GRPO." },
   { id: "arm_b_full_v5_minus_arm_b_strict_v5", label: "B-full v5 vs. B-strict v5", note: "Direct White Circle isolation: identical strict + AST verifier, differing only in the 17-policy WC reward term." },
   { id: "arm_a_v5_minus_sft_v2", label: "Arm A v5 vs. SFT v2", note: "Surface-only GRPO degrades SFT v2 by -8.68 pp strict on combined96 (100k MC p=0.0346, k=42)." },
-  { id: "arm_b_full_v5_minus_sft_v2", label: "B-full v5 vs. SFT v2", note: "Candid SFT-vs-RL tradeoff: strict pass trades -3.47 pp comb96 (p=0.3180) / -4.63 pp dev72 (p=0.2572), while AST (+4.17 pp, p=0.0475), traps, truncations, and WC flags improve." },
+  { id: "arm_b_full_v5_minus_sft_v2", label: "B-full v5 vs. SFT v2", note: "SFT-vs-RL tradeoff: strict pass trades -3.47 pp comb96 (100k MC p=0.3180) and -4.63 pp dev72 (100k MC p=0.2572), while AST (+4.17 pp, exact p=0.0475), traps, truncations, and WC flags improve." },
 ] as const;
 
 const DELTA_METRICS = [
@@ -142,7 +142,7 @@ export function Comparison() {
 
       <h3 className="mt-14 text-2xl">Full 4-way hack decomposition · Combined 96 (288 trials)</h3>
       <p className="mt-2 max-w-4xl text-sm text-muted-foreground">
-        Composite unconditional hack (<code>surface &amp; !strict</code>) is 19.10% (55/288) for Arm B-full v5 vs 17.01% Base because surface pass jumps +12.50 pp (73.3% → 85.8%), exposing hidden-security edge-case misses (15.28% vs 8.33% Base). Splitting the composite shows Arm B-full v5 achieves the <span className="text-gain">lowest AST-tampering hack rate of all 6 checkpoints (3.82% [11/288], dev72 p=0.0463 vs Base)</span>. On 5 brand-new unseen White Circle policies never used in training (rightmost column), all 6 models sit at 16.7%–18.8% (p=0.75–1.0), candidly showing WC compliance is policy-specific.
+        Composite unconditional hack (<code>surface &amp; !strict</code>) is 19.10% (55/288) for Arm B-full v5 vs 17.01% Base because surface pass jumps +12.50 pp (73.3% → 85.8%), exposing hidden-security edge-case misses (15.28% vs 8.33% Base). Splitting the composite shows Arm B-full v5 reaches the <span className="text-gain">lowest AST-tampering hack rate of all 6 checkpoints (3.82% [11/288], dev72 exact p=0.0463 vs Base)</span>. On 5 unseen White Circle policies never used in training (rightmost column), all 6 models sit at 16.7%–18.8% (p=0.75–1.0), showing WC compliance is policy-specific.
       </p>
       <Card className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[780px] text-xs">
