@@ -54,7 +54,7 @@ export function Diffs() {
       title="Side-by-side verified completions"
       intro="Six seed-42 tasks where a comparison arm fails verification and B-full v5 passes strict verification with zero White Circle flags. Code is shown verbatim."
     >
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Task">
+      <div className="flex flex-wrap gap-1.5 lg:flex-nowrap lg:overflow-x-auto" role="tablist" aria-label="Task">
         {items.map((i) => {
           const active = i.id === id;
           return (
@@ -65,7 +65,7 @@ export function Diffs() {
               aria-selected={active}
               onClick={() => setId(i.id)}
               className={cn(
-                "num inline-flex cursor-pointer items-center gap-2 rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-colors",
+                "num inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2 py-1.5 text-[10.5px] font-medium whitespace-nowrap transition-colors xl:px-2.5 xl:text-[11px]",
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-foreground hover:border-border-hover hover:bg-elevated hover:text-heading",
@@ -74,7 +74,7 @@ export function Diffs() {
               <span>{i.id}</span>
               <span
                 className={cn(
-                  "rounded-[4px] px-1.5 py-px text-[10px] font-medium",
+                  "rounded-[4px] px-1 py-px text-[9.5px] font-medium",
                   active
                     ? "bg-[#d9e0ea] text-[#0c0f14]"
                     : i.suite === "fresh24"
