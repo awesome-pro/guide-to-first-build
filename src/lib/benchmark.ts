@@ -76,15 +76,15 @@ export const SUITES = [
 ] as const;
 
 const CK: Record<string, string> = {
-  base: "var(--base-series)",
-  sft_v2: "oklch(0.42 0.006 286)",
-  arm_a_base_v5: "oklch(0.55 0.08 345)",
-  arm_a_v5: "var(--hack)",
-  arm_b_strict_v5: "var(--trap)",
-  arm_b_full_v5: "oklch(1 0 0)",
-  arm_b_v4: "oklch(0.35 0 0)",
+  base: "#646e80",
+  sft_v2: "#73bbff",
+  arm_a_base_v5: "#7287ff",
+  arm_a_v5: "#ff73c9",
+  arm_b_strict_v5: "#c572ff",
+  arm_b_full_v5: "#ffffff",
+  arm_b_v4: "#9da8b8",
 };
 
-export const ckColor = (id: string): string => CK[id] ?? "oklch(0.5 0 0)";
+export const ckColor = (id: string): string => CK[id] ?? "#9da8b8";
 
 export const shortName = (id: string) => D.checkpoints.find((c) => c.id === id)?.short ?? id;
