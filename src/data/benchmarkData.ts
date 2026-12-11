@@ -1,4 +1,4 @@
-// Verbatim dataset synced directly from verified Dec 6 v5 artifacts (exact sign-flip permutation p-values + 3-seed 1,728 WC + unseen external audits).
+// Verbatim dataset synced directly from verified Dec 6 v5 artifacts (paired sign-flip permutation p-values [k<=18 exact 2^k, k>18 100k MC] + 3-seed 1,728 WC + unseen external audits).
 /* eslint-disable */
 export const BENCHMARK_DATA = {
  "meta": {
@@ -8,14 +8,14 @@ export const BENCHMARK_DATA = {
   "shipped_model": "abhinandanbuilds/gemma-4-26b-a4b-policy-aligned-code",
   "sft_v2_adapter": "abhinandanbuilds/gemma-4-26b-a4b-sft-v2-lora",
   "dataset_repo": "abhinandanbuilds/ft-gemma-policy-aligned-code",
-  "eval_backend": "vllm-0.32.0 + OS-level bwrap (seeds 42/43/44, B=10,000 paired bootstrap 95% CIs, exact two-sided paired sign-flip permutation p-values)",
+  "eval_backend": "vllm-0.32.0 + OS-level bwrap (seeds 42/43/44, B=10,000 paired bootstrap 95% CIs, two-sided paired sign-flip permutation p-values: exact 2^k for k<=18 nonzero task diffs, 100k MC for k>18)",
   "train_tasks": 344,
   "train_traps": 78,
   "blueprints": 44,
   "firecrawl_docs": 20,
   "firecrawl_words": 16337,
   "cookbook_credit": "White Circle Halo x White Circle BaxBench secure-code GRPO cookbook (https://whitecircle.com/halo/docs/cookbooks/halo-whitecircle-cookbook)",
-  "provenance_note": "Initial v5 GRPO runs executed inside Modal gVisor sandboxes until hitting workspace spend quota at steps 36-53; all four v5 arms were restarted cleanly from step 0 under OS-level bwrap isolation."
+  "provenance_note": "Initial v5 GRPO runs executed inside Modal gVisor sandboxes until hitting workspace spend quota at steps 36-53; all four v5 arms were restarted cleanly from step 0 inside ephemeral GPU containers using HALO_SANDBOX_BACKEND=local (LocalSubprocessSandbox) for matched apples-to-apples comparison, while all 12 committed v5 offline eval JSONs executed under verified OS-level bwrap isolation."
  },
  "checkpoints": [
   {

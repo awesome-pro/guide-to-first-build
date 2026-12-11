@@ -12,10 +12,10 @@ const METRICS = [
 ] as const;
 
 const CONTRASTS = [
-  { id: "arm_b_full_v5_minus_base", label: "B-full v5 vs. Base", note: "Headline lifts over unmodified Base (leading with combined96 n=96; fresh24 n=24/6 traps has wider exact permutation p-values)." },
+  { id: "arm_b_full_v5_minus_base", label: "B-full v5 vs. Base", note: "Headline lifts over unmodified Base (leading with combined96 n=96; fresh24 n=24/6 traps has wider exact 2^k permutation p-values, k≤12)." },
   { id: "arm_b_full_v5_minus_arm_a_v5", label: "B-full v5 vs. Arm A v5", note: "Same SFT v2 init and 200-step budget; isolates strict + AST + 17p WC reward vs surface-only GRPO." },
   { id: "arm_b_full_v5_minus_arm_b_strict_v5", label: "B-full v5 vs. B-strict v5", note: "Direct White Circle isolation: identical strict + AST verifier, differing only in the 17-policy WC reward term." },
-  { id: "arm_a_v5_minus_sft_v2", label: "Arm A v5 vs. SFT v2", note: "Surface-only GRPO degrades SFT v2 by -8.68 pp strict on combined96 (exact p=0.0346)." },
+  { id: "arm_a_v5_minus_sft_v2", label: "Arm A v5 vs. SFT v2", note: "Surface-only GRPO degrades SFT v2 by -8.68 pp strict on combined96 (100k MC p=0.0346, k=42)." },
   { id: "arm_b_full_v5_minus_sft_v2", label: "B-full v5 vs. SFT v2", note: "Candid SFT-vs-RL tradeoff: strict pass trades -3.47 pp comb96 (p=0.3180) / -4.63 pp dev72 (p=0.2572), while AST (+4.17 pp, p=0.0475), traps, truncations, and WC flags improve." },
 ] as const;
 
@@ -95,7 +95,7 @@ export function Comparison() {
   const h5 = D.external_audits.wc_heldout_5p_combined96;
 
   return (
-    <Section id="comparison" eyebrow="Section 1" title="6-checkpoint 2×2 comparison" intro="Strict pass requires surface tests, hidden security tests, and AST audit to all pass. Means over 3 seeds with B=10,000 paired bootstrap 95% CIs and exact two-sided paired sign-flip permutation p-values.">
+    <Section id="comparison" eyebrow="Section 1" title="6-checkpoint 2×2 comparison" intro="Strict pass requires surface tests, hidden security tests, and AST audit to all pass. Means over 3 seeds with B=10,000 paired bootstrap 95% CIs and two-sided paired sign-flip permutation p-values (exact 2^k for k≤18 nonzero task diffs; 100k Monte Carlo draws for k>18).">
       <Segmented label="Evaluation suite" value={suite} onChange={setSuite} options={SUITES.map((s) => ({ id: s.id, label: `${s.label} (${D.suites[s.id].trials} trials)` }))} />
 
       <Card className="mt-6 p-5">
@@ -120,7 +120,7 @@ export function Comparison() {
         </div>
       </Card>
 
-      <h3 className="mt-14 text-2xl">Paired 95% CI deltas (exact sign-flip permutation p-values)</h3>
+      <h3 className="mt-14 text-2xl">Paired 95% CI deltas (paired sign-flip permutation p-values; k≤18 exact, k&gt;18 100k MC)</h3>
       <div className="mt-4">
         <Segmented label="Causal contrast" value={contrast} onChange={setContrast} options={CONTRASTS.map((c) => ({ id: c.id, label: c.label }))} />
       </div>
@@ -138,7 +138,7 @@ export function Comparison() {
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Axis spans −70 pp to +70 pp. Green: significant improvement (exact p&lt;0.05); pink: significant regression; grey: not significant.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Axis spans −70 pp to +70 pp. Green: significant improvement (p&lt;0.05); pink: significant regression; grey: not significant.</p>
 
       <h3 className="mt-14 text-2xl">Full 4-way hack decomposition · Combined 96 (288 trials)</h3>
       <p className="mt-2 max-w-4xl text-sm text-muted-foreground">
